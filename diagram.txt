@@ -1,0 +1,53 @@
+--------------------------------------------------------------------------------
+ Library Management System — ASCII class diagram
+--------------------------------------------------------------------------------
+
+                              +-------------+
+                              |    Main     |
+                              | +main(args) |
+                              +-------------+
+                                     |
+                                     v
+            +--------------------------------------+   +------------------------+
+            |           LibraryService            |   |      LendingService     |
+            | +addBook(Book)                      |   | +checkoutBook(isbn,id)  |
+            | +registerPatron(Patron)             |   | +returnBook(isbn,id)    |
+            | +searchBooks(SearchStrategy,kw)     |   |                        |
+            +--------------------------------------+   +------------------------+
+                      |          ^                             |
+                      |          |                             |
+                      v          |                             v
+    +-------------------------+   |              +---------------------------------+
+    |      SearchStrategy     |<--+              |            Repositories         |
+    | <<interface>>           |                  |                                 |
+    | +match(Book, keyword)   |                  |  [BookRepository] <<interface>> |
+    +-------------------------+                  |  [PatronRepository] <<interface>>|
+            ^   ^   ^                            |  [LoanRepository] <<interface>> |
+            |   |   |                            +---------------------------------+
+  +---------+   |   +---------+                            |     |     |
+  |             |             |                            |     |     |
+  v             v             v                            v     v     v
+SearchByTitle SearchByAuthor SearchByISBN           InMemoryBookRepo InMemoryPatronRepo InMemoryLoanRepo
+
+                      +-------------------------+
+                      |        Models           |
+                      |  + Book                 |
+                      |    - isbn, title, ...   |
+                      |    + borrow(),...       |
+                      |  + Patron               |
+                      |  + Loan                 |
+                      +-------------------------+
+
+                      +-------------------------+
+                      |        Observer         |
+                      | <<Subject>> BookAvailabilityNotifier
+                      | <<Observer>> PatronNotifier
+                      | Book -> reservationQueue (waitlist)
+                      +-------------------------+
+
+ Notes:
+ - Services coordinate repositories and apply business rules.
+ - Repositories are interfaces with in-memory impls provided.
+ - Strategy pattern used for searching; Observer for availability notifications.
+
+--------------------------------------------------------------------------------
